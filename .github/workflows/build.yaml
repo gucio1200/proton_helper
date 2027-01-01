@@ -38,6 +38,10 @@ jobs:
         id: vars
         run: echo "COMMIT_HASH=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
 
+      - name: Get date tag
+        if: github.event_name == 'push'
+        run: echo "DATE_TAG=unixology/${{ matrix.docker }}:$(date -u +%Y.%-m.%-d).${{ github.run_number }}" >> $GITHUB_ENV
+
       - name: Build
         uses: docker/build-push-action@v5
         with:
@@ -47,5 +51,6 @@ jobs:
           push: true
           tags: |
             unixology/${{ matrix.docker }}:${{ env.COMMIT_HASH }}
+            ${{ env.DATE_TAG }}
           cache-from: type=local,src=/tmp/.buildx-cache
           cache-to: type=local,dest=/tmp/.buildx-cache,mode=max
